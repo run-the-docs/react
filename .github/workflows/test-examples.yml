@@ -1,0 +1,32 @@
+name: Test example code
+
+# The build test of the React episodes. It was the last step of request-review.yml,
+# which was removed with the review-e-bot App key it needed; this job needs no secret.
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test example code (React episodes)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Test example code (React episodes)
+        if: hashFiles('**/package.json') != ''
+        run: |
+          for dir in ep*/; do
+            if [ -f "$dir/package.json" ]; then
+              echo "Testing $dir..."
+              cd "$dir"
+              npm install
+              npm run build || echo "Build failed for $dir"
+              cd ..
+            fi
+          done
